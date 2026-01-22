@@ -1,3 +1,4 @@
+using SorobanSecurityPortalApi.Common;
 using SorobanSecurityPortalApi.Common.Extensions;
 using SorobanSecurityPortalApi.Data.Processors;
 using SorobanSecurityPortalApi.Models.DbModels;
@@ -12,29 +13,22 @@ namespace SorobanSecurityPortalApi.Controllers
     public class PersonalNotesController : ControllerBase
     {
         private readonly IPersonalNoteProcessor _processor;
+        private readonly IUserContextAccessor _userContextAccessor;
         
-        public PersonalNotesController(IPersonalNoteProcessor processor)
+        public PersonalNotesController(IPersonalNoteProcessor processor, IUserContextAccessor userContextAccessor)
         {
             _processor = processor;
+            _userContextAccessor = userContextAccessor;
         }
 
         [HttpPost]
         public async Task<IActionResult> AddOrUpdate([FromBody] PersonalNoteModel model)
         {
-            var loginId = this.GetLogin();
-            if (loginId == null) return Unauthorized();
+            var loginId = await _userContextAccessor.GetLoginIdAsync();
+            if (loginId == 0) return Unauthorized();
             
             // Ensure the note belongs to the current user
-            // We use the login ID from the token, ignoring whatever might be in the body for LoginId
-            if (long.TryParse(loginId, out var id))
-            {
-                model.LoginId = (int)id;
-            }
-            else
-            {
-                // Fallback or error handling if ID format is unexpected, purely illustrative
-                return BadRequest("Invalid user ID");
-            }
+            model.LoginId = loginId;
 
             var result = await _processor.AddOrUpdate(model);
             return Ok(result);
@@ -43,8 +37,8 @@ namespace SorobanSecurityPortalApi.Controllers
         [HttpGet("{vulnerabilityId}")]
         public async Task<IActionResult> Get(int vulnerabilityId)
         {
-            var loginIdStr = this.GetLogin();
-            if (loginIdStr == null || !int.TryParse(loginIdStr, out var loginId)) return Unauthorized();
+            var loginId = await _userContextAccessor.GetLoginIdAsync();
+            if (loginId == 0) return Unauthorized();
 
             var result = await _processor.Get(loginId, vulnerabilityId);
             return Ok(result);
@@ -53,8 +47,8 @@ namespace SorobanSecurityPortalApi.Controllers
         [HttpGet("my")]
         public async Task<IActionResult> GetMyNotes()
         {
-            var loginIdStr = this.GetLogin();
-            if (loginIdStr == null || !int.TryParse(loginIdStr, out var loginId)) return Unauthorized();
+            var loginId = await _userContextAccessor.GetLoginIdAsync();
+            if (loginId == 0) return Unauthorized();
 
             var result = await _processor.GetList(loginId);
             return Ok(result);
@@ -63,8 +57,8 @@ namespace SorobanSecurityPortalApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var loginIdStr = this.GetLogin();
-            if (loginIdStr == null || !int.TryParse(loginIdStr, out var loginId)) return Unauthorized();
+            var loginId = await _userContextAccessor.GetLoginIdAsync();
+            if (loginId == 0) return Unauthorized();
 
             await _processor.Delete(id, loginId);
             return Ok();
