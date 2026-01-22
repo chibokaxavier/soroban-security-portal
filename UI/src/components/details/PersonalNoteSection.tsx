@@ -22,7 +22,7 @@ export const PersonalNoteSection: React.FC<PersonalNoteSectionProps> = ({ vulner
           setNote(result.note);
           setLastSaved(new Date(result.updatedAt));
         } else {
-            setNote("");
+          setNote("");
         }
       } catch (error) {
         console.error("Failed to fetch personal note", error);
@@ -57,7 +57,7 @@ export const PersonalNoteSection: React.FC<PersonalNoteSectionProps> = ({ vulner
   };
 
   if (loading) {
-     return <CircularProgress size={20} />;
+    return <CircularProgress size={20} />;
   }
 
   return (
@@ -76,15 +76,15 @@ export const PersonalNoteSection: React.FC<PersonalNoteSectionProps> = ({ vulner
         onChange={(e) => setNote(e.target.value)}
         sx={{ mb: 2 }}
       />
-      <Box display="flex" justifyContent="space-between" alignItems="center">
+      <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
         <Typography variant="caption" color="textSecondary">
-            {lastSaved ? `Last saved: ${lastSaved.toLocaleString()}` : ""}
+          {lastSaved ? `Last saved: ${lastSaved.toLocaleString()}` : ""}
         </Typography>
-        <Button 
-            variant="contained" 
-            color="primary" 
-            onClick={handleSave} 
-            disabled={saving}
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={handleSave}
+          disabled={saving}
         >
           {saving ? "Saving..." : "Save Note"}
         </Button>

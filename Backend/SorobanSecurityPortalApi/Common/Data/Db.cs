@@ -36,11 +36,7 @@ namespace SorobanSecurityPortalApi.Common.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            /* 
-            After updating to EF Core version: 9.0.0, the error “The model for context ‘Db’ has pending changes.” occurs.
-            To avoid this error we suppress the corresponding warning
-            Reference: https://github.com/dotnet/efcore/issues/34431
-            */
+           
             optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
 
             if (optionsBuilder.IsConfigured) return;
@@ -56,7 +52,7 @@ namespace SorobanSecurityPortalApi.Common.Data
 
             base.OnModelCreating(builder); 
             builder.HasDbFunction(typeof(TrigramExtensions).GetMethod(nameof(TrigramExtensions.TrigramSimilarity))!)
-                .HasName("similarity"); // PostgreSQL built-in function
+                .HasName("similarity"); 
             foreach (var entity in builder.Model.GetEntityTypes())
             {
                 var tableName = entity.GetTableName();
