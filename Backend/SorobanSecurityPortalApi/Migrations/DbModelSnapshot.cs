@@ -392,7 +392,7 @@ namespace SorobanSecurityPortalApi.Migrations
                         {
                             LoginId = 1,
                             ConnectedAccounts = new List<ConnectedAccountModel>(),
-                            Created = new DateTime(2026, 1, 11, 4, 46, 26, 378, DateTimeKind.Utc).AddTicks(1728),
+                            Created = new DateTime(2026, 1, 22, 20, 12, 56, 922, DateTimeKind.Utc).AddTicks(1967),
                             CreatedBy = "system",
                             Email = "admin@sorobansecurity.com",
                             FullName = "Admin",
@@ -404,6 +404,44 @@ namespace SorobanSecurityPortalApi.Migrations
                             PersonalInfo = "",
                             Role = 1000
                         });
+                });
+
+            modelBuilder.Entity("SorobanSecurityPortalApi.Models.DbModels.PersonalNoteModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("LoginId")
+                        .HasColumnType("integer")
+                        .HasColumnName("login_id");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("VulnerabilityId")
+                        .HasColumnType("integer")
+                        .HasColumnName("vulnerability_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_personal_note");
+
+                    b.HasIndex("LoginId")
+                        .HasDatabaseName("ix_personal_note_login_id");
+
+                    b.HasIndex("VulnerabilityId")
+                        .HasDatabaseName("ix_personal_note_vulnerability_id");
+
+                    b.ToTable("personal_note");
                 });
 
             modelBuilder.Entity("SorobanSecurityPortalApi.Models.DbModels.ProtocolModel", b =>
@@ -661,6 +699,27 @@ namespace SorobanSecurityPortalApi.Migrations
                         .HasDatabaseName("ix_vulnerability_report_id");
 
                     b.ToTable("vulnerability");
+                });
+
+            modelBuilder.Entity("SorobanSecurityPortalApi.Models.DbModels.PersonalNoteModel", b =>
+                {
+                    b.HasOne("SorobanSecurityPortalApi.Models.DbModels.LoginModel", "Login")
+                        .WithMany()
+                        .HasForeignKey("LoginId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_personal_note_login_login_id");
+
+                    b.HasOne("SorobanSecurityPortalApi.Models.DbModels.VulnerabilityModel", "Vulnerability")
+                        .WithMany()
+                        .HasForeignKey("VulnerabilityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_personal_note_vulnerability_vulnerability_id");
+
+                    b.Navigation("Login");
+
+                    b.Navigation("Vulnerability");
                 });
 
             modelBuilder.Entity("SorobanSecurityPortalApi.Models.DbModels.ProtocolModel", b =>

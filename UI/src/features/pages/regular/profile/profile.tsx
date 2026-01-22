@@ -16,6 +16,7 @@ import { useBookmarks } from '../../../../contexts/BookmarkContext';
 import { BookmarkType } from '../../../../api/soroban-security-portal/models/bookmark';
 import { StyledAvatar } from '../../../../components/common/StyledAvatar';
 import { getUserInitials } from '../../../../utils/user-utils';
+import { MyNotesList } from './MyNotesList';
 
 const ProfileContainer = styled(Box)(({ theme }) => ({
   minHeight: '100vh',
@@ -266,6 +267,7 @@ export const Profile: React.FC = () => {
           >
             <Tab label="Profile" {...a11yProps(0)} />
             <Tab label="Bookmarks" {...a11yProps(1)} />
+            <Tab label="My Notes" {...a11yProps(2)} />
           </Tabs>
         </Box>
 
@@ -387,6 +389,13 @@ export const Profile: React.FC = () => {
                 ))}
               </List>
             )}
+          </TabPanel>
+
+          <TabPanel value={tabValue} index={2}>
+            <SectionTitle>
+                My Personal Notes
+            </SectionTitle>
+            <MyNotesList />
           </TabPanel>
         </ContentSection>
 

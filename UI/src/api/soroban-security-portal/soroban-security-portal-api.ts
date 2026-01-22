@@ -12,6 +12,7 @@ import { ProtocolItem } from './models/protocol';
 import { TagItem } from './models/tag';
 import { CompanyItem } from './models/company';
 import { Bookmark, CreateBookmark } from './models/bookmark';
+import { PersonalNote } from './models/personal-note';
 
 // --- TAGS ---
 export const getTagsCall = async (): Promise<TagItem[]> => {
@@ -478,6 +479,30 @@ export const getBookmarkByIdCall = async (bookmarkId: number): Promise<Bookmark>
     const client = await getRestClient();
     const response = await client.request(`api/v1/bookmarks/${bookmarkId}`, 'GET');
     return response.data as Bookmark;
+};
+
+// --- PERSONAL NOTES ---
+export const addOrUpdatePersonalNoteCall = async (note: PersonalNote): Promise<PersonalNote> => {
+    const client = await getRestClient();
+    const response = await client.request('api/v1/personal-notes', 'POST', note);
+    return response.data as PersonalNote;
+};
+
+export const getPersonalNoteCall = async (vulnerabilityId: number): Promise<PersonalNote | null> => {
+    const client = await getRestClient();
+    const response = await client.request(`api/v1/personal-notes/${vulnerabilityId}`, 'GET');
+    return response.data as PersonalNote | null;
+};
+
+export const getMyPersonalNotesCall = async (): Promise<PersonalNote[]> => {
+    const client = await getRestClient();
+    const response = await client.request('api/v1/personal-notes/my', 'GET');
+    return response.data as PersonalNote[];
+};
+
+export const deletePersonalNoteCall = async (id: number): Promise<void> => {
+    const client = await getRestClient();
+    await client.request(`api/v1/personal-notes/${id}`, 'DELETE');
 };
 
 // Helper function to create FormData for entity operations with image support
